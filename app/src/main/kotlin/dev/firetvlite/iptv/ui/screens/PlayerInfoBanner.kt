@@ -76,7 +76,11 @@ internal fun PlayerInfoBanner(channel: ChannelEntity?, frame: PlaybackFrame, gui
             if (current != null) {
                 ImdbRating(current, showVotes = expanded)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    FLText(programmeTimes(current), style = type.body)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        FLText(programmeTimes(current), style = type.body)
+                        current.year?.let { FLText(stringResource(R.string.player_production_year, it),
+                            style = type.label, color = colors.textSecondary, maxLines = 1) }
+                    }
                     FLText(seekTargetMs?.let { stringResource(R.string.player_seek_target, clockTime(it)) }
                         ?: "jeszcze ${((current.stop - frame.watchedMs).coerceAtLeast(0) + 59_999) / 60_000} min",
                         style = type.label, color = if (seekTargetMs == null) colors.textSecondary else colors.accent,

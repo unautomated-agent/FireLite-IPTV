@@ -54,6 +54,7 @@
     <string name="health_stopped">Sprawdzanie zatrzymane</string>
     <string name="health_error">Nie udało się dokończyć sprawdzania</string>
     <string name="player_provider_wait">Czekam na serwer dostawcy…</string>
+    <string name="player_production_year">prod. %1$d</string>
     <string name="player_seek_target">Cel przewijania: %1$s</string>
     <string name="films_rating_progress">Oceny IMDb: sprawdzono %1$d/%2$d · ocenione %3$d · brak w OMDb %4$d · dziś %5$d/%6$d zapytań</string>
     <string name="reminder_today">Dziś w TV</string>

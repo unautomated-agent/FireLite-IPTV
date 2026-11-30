@@ -130,4 +130,14 @@ class PlaybackStallsTest {
             assertTrue(broken.state.value.isEmpty())
         } finally { scope.cancel() }
     }
+
+    @Test fun frozenPictureWithBufferedMediaIsFlushedAtMostEveryTenSeconds() {
+        val frozen = PlaybackStall(1, "TV", 3_000, "decoder/app", "buffered media not rendering; buffer=9000ms")
+        val flush = StallFlush()
+        assertFalse(flush.due(frozen, seekable = false, nowMs = 0))
+        assertFalse(flush.due(frozen.copy(kind = "provider", evidence = "no media bytes; buffer=0ms"), true, 0))
+        assertTrue(flush.due(frozen, true, 0))
+        assertFalse(flush.due(frozen, true, 5_000))
+        assertTrue(flush.due(frozen, true, 10_000))
+    }
 }

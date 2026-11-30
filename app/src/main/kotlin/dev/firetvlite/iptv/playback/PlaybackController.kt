@@ -568,6 +568,7 @@ class PlaybackController internal constructor(
         stallJob?.cancel()
         val request = activeRequest ?: return
         val detector = StallDetector()
+        val flush = StallFlush()
         val channel = DeadChannels.safeName(request.channelName, request.url)
         val known = DiagnosticRedactor.secrets(listOf(request.url))
         stallJob = scope.launch {
@@ -595,6 +596,11 @@ class PlaybackController internal constructor(
                         maxOf(PlaybackJank.durationMs, now - previousTick) else 0,
                 ))?.let { stall ->
                     recordStall(stall)
+                    // The same session and buffer are kept, so no second connection is opened.
+                    if (flush.due(stall, player.isCurrentMediaItemSeekable, now)) {
+                        trace("STALL_FLUSH session=$activeSession pos=${player.currentPosition}")
+                        player.seekTo(player.currentPosition)
+                    }
                     runCatching {
                         reports.midPlaybackStall(ReportText.safe(stall.channel, 120, known),
                             ReportText.safe("${stall.kind} · ${stall.evidence.substringBefore(';')}", 500, known),

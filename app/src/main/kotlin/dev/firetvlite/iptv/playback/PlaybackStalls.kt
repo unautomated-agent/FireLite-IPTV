@@ -39,6 +39,7 @@ internal data class PlaybackStall(val time: Long, val channel: String, val durat
 }
 
 internal class StallDetector {
+    companion object { const val NOT_RENDERING = "buffered media not rendering" }
     private var previous: StallSample? = null
     private var since = 0L
     private var startWall = 0L
@@ -73,7 +74,7 @@ internal class StallDetector {
         val (kind, cause) = when {
             value.jankMs >= 3_000 -> "decoder/app" to "main-thread=${value.jankMs}ms"
             value.decoderError -> "decoder/app" to "decoder error"
-            (frozen || value.buffering) && value.bufferedMs >= 5_000 -> "decoder/app" to "buffered media not rendering"
+            (frozen || value.buffering) && value.bufferedMs >= 5_000 -> "decoder/app" to NOT_RENDERING
             value.httpError != null -> "provider" to "HTTP ${value.httpError}"
             value.bufferedMs < 1_000 && value.byteAgeMs >= 3_000 -> "provider" to "no media bytes"
             value.bufferedMs < 3_000 && value.loadMs >= 3_000 -> "provider" to "slow media load"
@@ -83,6 +84,18 @@ internal class StallDetector {
         return PlaybackStall(startWall, value.channel, duration, kind,
             "$cause; buffer=${value.bufferedMs}ms byteAge=${value.byteAgeMs}ms load=${value.loadMs}ms " +
                 "bps=${value.bandwidth} dropped=${value.dropped} jank=${value.jankMs}ms").also { lastRecord = it }
+    }
+}
+
+/** Decides when a picture that froze with media in the buffer gets its decoders restarted by a seek in place. */
+internal class StallFlush(private val intervalMs: Long = 10_000) {
+    private var last = Long.MIN_VALUE
+
+    fun due(stall: PlaybackStall, seekable: Boolean, nowMs: Long): Boolean {
+        if (!seekable || !stall.evidence.startsWith(StallDetector.NOT_RENDERING)) return false
+        if (last != Long.MIN_VALUE && nowMs - last < intervalMs) return false
+        last = nowMs
+        return true
     }
 }
 

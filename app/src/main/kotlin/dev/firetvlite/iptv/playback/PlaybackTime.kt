@@ -15,6 +15,8 @@ data class PlaybackFrame(
 
 object PlaybackTime {
     const val LIVE_TOLERANCE_MS = 1_500L
+    /** A provider archive has not recorded the latest moments yet; an address that fresh ends at once. */
+    const val ARCHIVE_FRESH_MS = 90_000L
 
     fun archiveContinuation(frame: PlaybackFrame, archiveStart: Long): SeekPlan =
         if (frame.watchedMs <= archiveStart || frame.watchedMs >= frame.nowMs - LIVE_TOLERANCE_MS) SeekPlan.Live
@@ -62,8 +64,8 @@ object PlaybackTime {
         if (snapshot.seekable && duration != null && target >= windowStart && target < windowStart + duration) {
             return SeekPlan.InWindow(target - windowStart)
         }
-        return if (supportsCatchup && catchupDays > 0 && target >= now - catchupDays * 86_400_000L) {
-            SeekPlan.Archive(target)
-        } else SeekPlan.Unavailable
+        if (!supportsCatchup || catchupDays <= 0 || target < now - catchupDays * 86_400_000L) return SeekPlan.Unavailable
+        if (target <= now - ARCHIVE_FRESH_MS) return SeekPlan.Archive(target)
+        return if (target < watched) SeekPlan.Archive(now - ARCHIVE_FRESH_MS) else SeekPlan.Live
     }
 }

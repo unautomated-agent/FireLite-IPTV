@@ -564,6 +564,8 @@ class PlaybackController internal constructor(
         }
     }
 
+    private val stallFlush = StallFlush()
+
     private fun watchStalls() {
         stallJob?.cancel()
         val request = activeRequest ?: return
@@ -595,6 +597,12 @@ class PlaybackController internal constructor(
                         maxOf(PlaybackJank.durationMs, now - previousTick) else 0,
                 ))?.let { stall ->
                     recordStall(stall)
+                    // The same session and buffer are kept, so no second connection is opened.
+                    if (stallFlush.due(stall, player.isCurrentMediaItemSeekable, now)) {
+                        trace("STALL_FLUSH session=$activeSession pos=${player.currentPosition}")
+                        // The player ignores a seek to the exact position it is already at.
+                        player.seekTo(player.currentPosition + 1)
+                    }
                     runCatching {
                         reports.midPlaybackStall(ReportText.safe(stall.channel, 120, known),
                             ReportText.safe("${stall.kind} · ${stall.evidence.substringBefore(';')}", 500, known),

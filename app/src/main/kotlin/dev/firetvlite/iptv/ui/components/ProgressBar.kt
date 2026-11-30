@@ -23,26 +23,28 @@ fun ProgressBar(
     modifier: Modifier = Modifier,
     liveProgress: Float? = null,
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(6.dp)
-            .clip(RoundedCornerShape(3.dp))
-            .background(Color(0x33FFFFFF)),
-    ) {
-        if (liveProgress != null) {
-            Box(Modifier.fillMaxHeight().fillMaxWidth(liveProgress.coerceIn(0f, 1f))
-                .background(Color(0x99FFFFFF)))
+    val accent = FireLiteTheme.colors.accent
+    Box(modifier.fillMaxWidth().height(6.dp)) {
+        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(3.dp)).background(Color(0x33FFFFFF))) {
+            if (liveProgress != null) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(liveProgress.coerceIn(0f, 1f))
+                    .background(Color(0x99FFFFFF)))
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(progress.coerceIn(0f, 1f))
+                    .background(FireLiteTheme.colors.accent),
+            )
         }
-        Box(
-            modifier = Modifier
-                .fillMaxHeight()
-                .fillMaxWidth(progress.coerceIn(0f, 1f))
-                .background(FireLiteTheme.colors.accent),
-        )
+        // The seek marker is drawn outside the thin track so it can be seen from the couch.
         if (liveProgress != null) Canvas(Modifier.fillMaxSize()) {
-            val x = (size.width * liveProgress.coerceIn(0f, 1f)).coerceIn(1f, (size.width - 1f).coerceAtLeast(1f))
-            drawLine(Color.White, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx())
+            val radius = 9.dp.toPx()
+            val x = (size.width * liveProgress.coerceIn(0f, 1f)).coerceIn(radius, (size.width - radius).coerceAtLeast(radius))
+            val centre = Offset(x, size.height / 2)
+            drawCircle(Color.Black, radius + 2.dp.toPx(), centre)
+            drawCircle(Color.White, radius, centre)
+            drawCircle(accent, radius - 4.dp.toPx(), centre)
         }
     }
 }

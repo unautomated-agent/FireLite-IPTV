@@ -102,8 +102,17 @@ class PlaybackTimeTest {
     }
 
     @Test fun aMomentTheArchiveHasNotRecordedYetIsNeverRequested() {
-        assertEquals(SeekPlan.Archive(now - 90_000), plan(now - 30_000, PlaybackSnapshot.EMPTY))
-        assertEquals(SeekPlan.Archive(now - 90_000), plan(now - 89_999, PlaybackSnapshot.EMPTY))
-        assertEquals(SeekPlan.Live, plan(now - 30_000, PlaybackSnapshot.EMPTY, archive = now - 600_000))
+        val atLive = PlaybackSnapshot.EMPTY.copy(positionMs = 120_000)
+        assertEquals(SeekPlan.Archive(now - 90_000), plan(now - 30_000, atLive))
+        assertEquals(SeekPlan.Archive(now - 90_000), plan(now - 89_999, atLive))
+        assertEquals(SeekPlan.Archive(now - 90_001), plan(now - 90_001, atLive))
+    }
+
+    @Test fun aSeekNearLiveNeverMovesAgainstItsDirection() {
+        val archive = now - 600_000
+        val behind = PlaybackSnapshot.EMPTY.copy(positionMs = 560_000)
+        assertEquals(SeekPlan.Archive(now - 90_000), plan(now - 50_000, behind, archive))
+        assertEquals(SeekPlan.Live, plan(now - 30_000, behind, archive))
+        assertEquals(SeekPlan.Live, plan(now - 30_000, PlaybackSnapshot.EMPTY.copy(positionMs = 60_000)))
     }
 }

@@ -66,6 +66,6 @@ object PlaybackTime {
         }
         if (!supportsCatchup || catchupDays <= 0 || target < now - catchupDays * 86_400_000L) return SeekPlan.Unavailable
         if (target <= now - ARCHIVE_FRESH_MS) return SeekPlan.Archive(target)
-        return if (archiveStart != null) SeekPlan.Live else SeekPlan.Archive(now - ARCHIVE_FRESH_MS)
+        return if (target < watched) SeekPlan.Archive(now - ARCHIVE_FRESH_MS) else SeekPlan.Live
     }
 }

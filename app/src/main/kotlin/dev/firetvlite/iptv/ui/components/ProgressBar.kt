@@ -40,9 +40,10 @@ fun ProgressBar(
         // The seek marker is drawn outside the thin track so it can be seen from the couch.
         if (liveProgress != null) Canvas(Modifier.fillMaxSize()) {
             val radius = 9.dp.toPx()
-            val x = (size.width * liveProgress.coerceIn(0f, 1f)).coerceIn(radius, (size.width - radius).coerceAtLeast(radius))
+            val outer = radius + 2.dp.toPx()
+            val x = (size.width * liveProgress.coerceIn(0f, 1f)).coerceIn(outer, (size.width - outer).coerceAtLeast(outer))
             val centre = Offset(x, size.height / 2)
-            drawCircle(Color.Black, radius + 2.dp.toPx(), centre)
+            drawCircle(Color.Black, outer, centre)
             drawCircle(Color.White, radius, centre)
             drawCircle(accent, radius - 4.dp.toPx(), centre)
         }

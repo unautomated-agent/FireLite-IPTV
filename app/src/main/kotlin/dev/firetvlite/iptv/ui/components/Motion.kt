@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -19,7 +20,12 @@ import dev.firetvlite.iptv.ui.theme.FireLiteMotion
 @Composable
 fun Modifier.appear(key: Any? = Unit): Modifier {
     val progress = remember(key) { Animatable(0f) }
-    LaunchedEffect(key) { progress.animateTo(1f, tween(FireLiteMotion.STANDARD_MS, easing = FastOutSlowInEasing)) }
+    LaunchedEffect(key) {
+        // The first frames compose and lay out the whole screen and take longer than a frame; starting the
+        // fade only after them keeps its 200 ms from being spent on frames that are never shown.
+        repeat(2) { withFrameNanos { } }
+        progress.animateTo(1f, tween(FireLiteMotion.STANDARD_MS, easing = FastOutSlowInEasing))
+    }
     val rise = with(LocalDensity.current) { FireLiteMotion.RISE_DP.dp.toPx() }
     return graphicsLayer {
         alpha = progress.value

@@ -565,6 +565,23 @@ class PlaybackController internal constructor(
     }
 
     private val stallFlush = StallFlush()
+    private val flushResult = FlushResult()
+    private var flushSecrets: Set<String> = emptySet()
+
+    private fun reportFlush(result: PlaybackStall?) {
+        result ?: return
+        trace("STALL_FLUSH_RESULT ${result.evidence}")
+        runCatching {
+            reports.midPlaybackStall(ReportText.safe(result.channel, 120, flushSecrets),
+                ReportText.safe("${result.kind} · ${result.evidence}", 500, flushSecrets),
+                ReportText.safe(result.line(), 16_000, flushSecrets), result.time)
+        }
+    }
+
+    private fun stopStallWatch() {
+        stallJob?.cancel()
+        reportFlush(flushResult.abandoned(System.nanoTime() / 1_000_000))
+    }
 
     private fun watchStalls() {
         stallJob?.cancel()
@@ -574,19 +591,26 @@ class PlaybackController internal constructor(
         val known = DiagnosticRedactor.secrets(listOf(request.url))
         stallJob = scope.launch {
             var previousTick = System.nanoTime() / 1_000_000
+            var previousFrames: Int? = null
+            var previousPosition: Long? = null
             while (activeRequest === request) {
                 delay(500)
                 val player = exo ?: break
                 val now = System.nanoTime() / 1_000_000
                 val counters = player.videoDecoderCounters
                 counters?.ensureUpdated()
+                val frames = if (player.videoFormat != null) counters?.renderedOutputBufferCount else null
+                val position = progressPosition(player)
+                reportFlush(flushResult.sample(now, player.playbackState == Player.STATE_READY &&
+                    (if (frames != null) previousFrames?.let { frames > it } else previousPosition?.let { position > it }) == true))
+                previousFrames = frames
+                previousPosition = position
                 detector.sample(StallSample(now, System.currentTimeMillis(), channel,
                     active = rendered && sessionFirstFrame && player.playWhenReady && !player.isPlayingAd &&
                         player.playbackState in setOf(Player.STATE_READY, Player.STATE_BUFFERING) &&
                         player.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE,
                     buffering = player.playbackState == Player.STATE_BUFFERING, ready = player.playbackState == Player.STATE_READY,
-                    frames = if (player.videoFormat != null) counters?.renderedOutputBufferCount else null,
-                    positionMs = progressPosition(player), bufferedMs = player.totalBufferedDuration,
+                    frames = frames, positionMs = position, bufferedMs = player.totalBufferedDuration,
                     byteAgeMs = if (lastMediaByteMs.get() == 0L) 0 else (now - lastMediaByteMs.get()).coerceAtLeast(0),
                     httpError = loadErrorStatus.takeIf { now - loadErrorAt in 0..10_000 },
                     loadMs = maxOf(mediaLoads.values.minOrNull()?.let { now - it } ?: 0,
@@ -600,6 +624,8 @@ class PlaybackController internal constructor(
                     // The same session and buffer are kept, so no second connection is opened.
                     if (stallFlush.due(stall, player.isCurrentMediaItemSeekable, now)) {
                         trace("STALL_FLUSH session=$activeSession pos=${player.currentPosition}")
+                        flushSecrets = known
+                        reportFlush(flushResult.started(stall, now))
                         // The player ignores a seek to the exact position it is already at.
                         player.seekTo(player.currentPosition + 1)
                     }
@@ -778,7 +804,7 @@ class PlaybackController internal constructor(
         val previousCheck = healthJob
         clearProgressWatch()
         rendered = false
-        stallJob?.cancel()
+        stopStallWatch()
         sessionFirstFrame = false
         lastMediaByteMs.set(0)
         mediaLoads.clear()
@@ -886,7 +912,7 @@ class PlaybackController internal constructor(
         stopHealthCheck()
         clearProgressWatch()
         rendered = false
-        stallJob?.cancel()
+        stopStallWatch()
         sessionFirstFrame = false
         clearStartupWatch()
         startJob?.cancel()

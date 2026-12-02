@@ -256,7 +256,7 @@ Android's installer. Settings also has a manual check.
 ### Playback compatibility and diagnostics
 
 - Audio selection prefers Polish (`pl`/`pol`), then the device language. Preview video limits remain unchanged.
-- Media3 1.5.1 uses the published Jellyfin FFmpeg extension `1.5.0+1`, with extension renderers preferred
+- Media3 1.8.1 uses the published Jellyfin FFmpeg extension `1.8.0+1`, with extension renderers preferred
   and platform decoder fallback enabled. FFmpeg audio decodes supported formats to PCM in-app;
   device/output capabilities and the provider's actual media formats still determine successful playback.
 - Settings diagnostics retain the last handled playback error and the last successful playback snapshot,

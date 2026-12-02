@@ -140,4 +140,30 @@ class PlaybackStallsTest {
         assertFalse(flush.due(frozen, true, 5_000))
         assertTrue(flush.due(frozen, true, 10_000))
     }
+
+    @Test fun decoderRestartReportsOnceWhetherThePictureCameBack() {
+        val frozen = PlaybackStall(1, "TV", 3_000, "decoder/app", "buffered media not rendering; buffer=9000ms")
+        val result = FlushResult()
+        assertNull(result.sample(0, true))
+        assertNull(result.started(frozen, 1_000))
+        assertNull(result.sample(1_500, true))
+        assertNull(result.sample(2_000, false))
+        assertNull(result.sample(2_500, true))
+        assertNull(result.sample(3_000, true))
+        val back = result.sample(3_500, true)!!
+        assertEquals("flush: picture back after 1500ms", back.evidence)
+        assertEquals(1L, back.time)
+        assertEquals("TV", back.channel)
+        assertNull(result.sample(4_000, true))
+        assertNull(result.abandoned(4_000))
+
+        assertNull(result.started(frozen, 10_000))
+        assertNull(result.sample(19_500, false))
+        assertEquals("flush: picture still frozen after 10000ms", result.sample(20_000, false)!!.evidence)
+
+        assertNull(result.started(frozen, 30_000))
+        assertEquals("flush: picture still frozen after 10000ms", result.started(frozen, 40_000)!!.evidence)
+        assertEquals("flush: stream closed, picture not back after 2000ms", result.abandoned(42_000)!!.evidence)
+        assertNull(result.abandoned(43_000))
+    }
 }

@@ -99,6 +99,47 @@ internal class StallFlush(private val intervalMs: Long = 10_000) {
     }
 }
 
+/**
+ * Follows one decoder restart ([StallFlush]) until the picture moves again, stays frozen or the stream is
+ * closed, so the reports say whether the restart helped. Each restart yields exactly one result.
+ */
+internal class FlushResult(private val steadyTicks: Int = 3, private val timeoutMs: Long = 10_000) {
+    private var stall: PlaybackStall? = null
+    private var flushedAt = 0L
+    private var movingSince = 0L
+    private var moving = 0
+
+    /** A restart was issued for [stall]; returns the result of an earlier restart that was still open. */
+    fun started(stall: PlaybackStall, nowMs: Long): PlaybackStall? {
+        val open = closed(nowMs, "picture still frozen")
+        this.stall = stall
+        flushedAt = nowMs
+        moving = 0
+        return open
+    }
+
+    /** [progressed] is true when the picture advanced since the previous sample. */
+    fun sample(nowMs: Long, progressed: Boolean): PlaybackStall? {
+        stall ?: return null
+        if (!progressed) {
+            moving = 0
+            return if (nowMs - flushedAt >= timeoutMs) closed(nowMs, "picture still frozen") else null
+        }
+        if (moving++ == 0) movingSince = nowMs
+        return if (moving >= steadyTicks) closed(movingSince, "picture back") else null
+    }
+
+    /** The stream was closed or replaced before the result was known. */
+    fun abandoned(nowMs: Long): PlaybackStall? = closed(nowMs, "stream closed, picture not back")
+
+    private fun closed(atMs: Long, text: String): PlaybackStall? {
+        val open = stall ?: return null
+        stall = null
+        val after = (atMs - flushedAt).coerceAtLeast(0)
+        return open.copy(duration = after, kind = "decoder/app", evidence = "flush: $text after ${after}ms")
+    }
+}
+
 internal class StallHistory(private val file: File, scope: CoroutineScope, awaitStartup: suspend () -> Unit = {}) {
     private val commands = Channel<() -> Unit>(Channel.UNLIMITED)
     private val mutable = MutableStateFlow<List<PlaybackStall>>(emptyList())

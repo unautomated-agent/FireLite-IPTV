@@ -1,5 +1,6 @@
 package dev.firetvlite.iptv.ui.screens
 
+import dev.firetvlite.iptv.ui.components.appear
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -128,7 +129,7 @@ internal fun SearchDialog(sourceId: Long?, viewModel: PlayerViewModel) {
         val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
         val inputLabel = stringResource(R.string.search_input)
         LaunchedEffect(Unit) { fieldFocus.requestFocusWhenReady() }
-        Column(Modifier.fillMaxSize().remoteHomeKey().background(colors.background).padding(horizontal = 48.dp, vertical = 27.dp),
+        Column(Modifier.fillMaxSize().remoteHomeKey().background(colors.background).appear().padding(horizontal = 48.dp, vertical = 27.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween) {

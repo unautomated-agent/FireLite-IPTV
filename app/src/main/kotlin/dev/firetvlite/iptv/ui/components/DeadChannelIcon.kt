@@ -1,5 +1,6 @@
 package dev.firetvlite.iptv.ui.components
 
+import dev.firetvlite.iptv.ui.theme.FireLiteTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -26,9 +27,9 @@ internal fun DeadChannelIcon(streamUrl: String, modifier: Modifier = Modifier) {
     val key = remember(streamUrl) { DeadChannels.key(streamUrl) }
     if (key in state.keys) {
         val description = stringResource(R.string.channel_dead)
+        val color = FireLiteTheme.colors.danger
         Canvas(modifier.size(16.dp).semantics { contentDescription = description }) {
             val inset = size.minDimension * 0.22f
-            val color = Color(0xFFFF7A7A)
             val stroke = size.minDimension * 0.17f
             drawLine(color, Offset(inset, inset), Offset(size.width - inset, size.height - inset), stroke, StrokeCap.Round)
             drawLine(color, Offset(size.width - inset, inset), Offset(inset, size.height - inset), stroke, StrokeCap.Round)

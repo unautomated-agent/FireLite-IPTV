@@ -623,11 +623,12 @@ private fun ChannelBrowser(
                         }
                     }
                 }
+                val nowLine = FireLiteTheme.colors.live
                 if (!overlay && now >= windowStart && now < windowStart + GuideTimeline.WINDOW) Canvas(Modifier.matchParentSize()) {
                     val name = GuideNameWidth.toPx()
                     val inset = 6.dp.toPx()
                     val x = inset + name + (size.width - name - 2 * inset) * GuideTimeline.fraction(now, windowStart)
-                    drawLine(Color(0xFFFF6B6B), Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.dp.toPx())
+                    drawLine(nowLine, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.dp.toPx())
                 }
             }
             if (overlay) {

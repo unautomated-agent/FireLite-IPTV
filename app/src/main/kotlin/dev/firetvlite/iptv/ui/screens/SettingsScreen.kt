@@ -2,6 +2,7 @@
 
 package dev.firetvlite.iptv.ui.screens
 
+import dev.firetvlite.iptv.ui.components.appear
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -86,8 +87,6 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
 
-private val WarningColor = Color(0xFFFFB74D)
-
 /** TV section rail and independently scrolling settings panes. */
 @Composable
 fun SettingsScreen(
@@ -162,7 +161,7 @@ fun SettingsScreen(
             FLText(stringResource(section.title), style = FireLiteTheme.typography.headline)
             state.SaveableStateProvider(section.name) {
                 CompositionLocalProvider(LocalSettingsPaneFocus provides controls) {
-                    Column(Modifier.weight(1f).fillMaxWidth()
+                    Column(Modifier.weight(1f).fillMaxWidth().appear(section)
                         .onFocusChanged { paneFocused = it.hasFocus }
                         .focusProperties { exit = { direction ->
                             if (direction == FocusDirection.Left) rail.getValue(section) else FocusRequester.Default
@@ -373,14 +372,14 @@ private fun SourceSection(
                 FLText(
                     text = stringResource(R.string.source_invalid_url),
                     style = typography.title,
-                    color = WarningColor,
+                    color = FireLiteTheme.colors.warning,
                 )
             }
             if (invalidEpg) {
                 FLText(
                     text = stringResource(R.string.source_epg_invalid),
                     style = typography.title,
-                    color = WarningColor,
+                    color = FireLiteTheme.colors.warning,
                 )
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -453,7 +452,7 @@ private fun SourceSection(
                                 FLText(
                                     text = epgStatusText(entry, epgStates[entry.id]),
                                     style = typography.body,
-                                    color = if (epgStates[entry.id] is EpgState.Failed) WarningColor else colors.textSecondary,
+                                    color = if (epgStates[entry.id] is EpgState.Failed) FireLiteTheme.colors.warning else colors.textSecondary,
                                 )
                             }
                         }
@@ -470,7 +469,7 @@ private fun SourceSection(
                 FLText(
                     text = status,
                     style = typography.title,
-                    color = if (importState is ImportState.Failed) WarningColor else colors.accent,
+                    color = if (importState is ImportState.Failed) FireLiteTheme.colors.warning else colors.accent,
                 )
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -541,7 +540,7 @@ private fun UpdateSection(
     val colors = FireLiteTheme.colors
     val typography = FireLiteTheme.typography
     val statusColor = when (state) {
-        is UpdateState.Failed -> WarningColor
+        is UpdateState.Failed -> FireLiteTheme.colors.warning
         is UpdateState.Available -> colors.accent
         else -> colors.textSecondary
     }

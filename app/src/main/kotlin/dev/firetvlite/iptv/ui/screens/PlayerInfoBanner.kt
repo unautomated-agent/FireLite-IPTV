@@ -51,8 +51,8 @@ internal fun PlayerInfoBanner(channel: ChannelEntity?, frame: PlaybackFrame, gui
     Column(Modifier.fillMaxWidth()
         .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = if (expanded) 0f else 0.7f))))
         .padding(start = 32.dp, end = 32.dp, top = 36.dp, bottom = 24.dp)) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-            .background(if (expanded) Color.Black.copy(alpha = 0.7f) else Color(0xE615202D))
+        Column(Modifier.fillMaxWidth().clip(FireLiteTheme.shapes.large)
+            .background(if (expanded) Color.Black.copy(alpha = 0.7f) else colors.scrim)
             .padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                 ChannelLogo(channel?.name.orEmpty(), channel?.logoUrl?.takeIf { it.isNotBlank() }, size = 64.dp)
@@ -66,7 +66,7 @@ internal fun PlayerInfoBanner(channel: ChannelEntity?, frame: PlaybackFrame, gui
                     FLText(channel?.groupName.orEmpty(), style = type.label, color = colors.textSecondary, maxLines = 1)
                 }
                 if (!archive) FLText(stringResource(R.string.player_live_mode), style = type.label,
-                    color = colors.accent, modifier = Modifier.clip(RoundedCornerShape(6.dp))
+                    color = colors.accent, modifier = Modifier.clip(FireLiteTheme.shapes.small)
                         .background(colors.accent.copy(alpha = 0.15f)).padding(horizontal = 12.dp, vertical = 6.dp))
                 if (!cornerClock) FLText(clockTime(now), style = type.headline)
             }

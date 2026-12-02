@@ -1,5 +1,6 @@
 package dev.firetvlite.iptv.ui.components
 
+import dev.firetvlite.iptv.ui.theme.FireLiteMotion
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -60,12 +61,12 @@ fun FocusSurface(
     val focused by interactionSource.collectIsFocusedAsState()
     val scale by animateFloatAsState(
         targetValue = if (focused) focusedScale else 1f,
-        animationSpec = tween(durationMillis = 180),
+        animationSpec = tween(durationMillis = FireLiteMotion.QUICK_MS),
         label = "focusScale",
     )
     val ringAlpha by animateFloatAsState(
         targetValue = if (focused) 1f else 0f,
-        animationSpec = tween(durationMillis = 180),
+        animationSpec = tween(durationMillis = FireLiteMotion.QUICK_MS),
         label = "focusRing",
     )
     LaunchedEffect(focused) { onFocusChanged(focused) }

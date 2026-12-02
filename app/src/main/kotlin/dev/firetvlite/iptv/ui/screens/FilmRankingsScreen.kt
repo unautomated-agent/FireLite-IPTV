@@ -176,7 +176,7 @@ fun FilmRankingsScreen(library: LibraryViewModel, player: PlayerViewModel, activ
                             FLText(film.rating?.imdbRating?.takeIf { ratingText.isNotEmpty() }
                                 ?.let { String.format(Locale("pl", "PL"), "%.1f", it) } ?: "—",
                                 style = FireLiteTheme.typography.title,
-                                color = if (trusted) Color(0xFFF5C518) else colors.textSecondary,
+                                color = if (trusted) colors.rating else colors.textSecondary,
                                 maxLines = 1, modifier = Modifier.width(36.dp))
                             FLText(listOfNotNull(p.title, p.originalTitle?.takeIf { it != p.title }, p.year?.toString()).joinToString(" · "),
                                 style = FireLiteTheme.typography.title,

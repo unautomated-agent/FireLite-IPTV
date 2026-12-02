@@ -36,6 +36,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -72,6 +73,7 @@ import kotlinx.coroutines.withContext
 internal fun DiagnosticsSection(source: SourceEntity?, state: EpgState?, diagnostics: Flow<SourceDiagnostics>) {
     val stats by diagnostics.collectAsState(SourceDiagnostics())
     val context = LocalContext.current
+    val resources = LocalResources.current
     val channelHealth by (context.applicationContext as FireLiteApplication).container.deadChannels.state.collectAsState()
     val reporting = (context.applicationContext as FireLiteApplication).container.errorReports
     val reportingStatus by reporting.state.collectAsState()
@@ -93,8 +95,8 @@ internal fun DiagnosticsSection(source: SourceEntity?, state: EpgState?, diagnos
     val now by minuteClock()
     val today = omdbStats.today(now)
     val baseReport = remember(source, state, stats, crash, playback, omdbKey.isNotBlank(), today) {
-        context.getString(R.string.omdb_key_diagnostics, context.getString(omdbKeyStatus(omdbKey.isNotBlank()))) +
-            "\n" + context.getString(R.string.omdb_stats_diagnostics, today.requests, today.hits, today.misses,
+        resources.getString(R.string.omdb_key_diagnostics, resources.getString(omdbKeyStatus(omdbKey.isNotBlank()))) +
+            "\n" + resources.getString(R.string.omdb_stats_diagnostics, today.requests, today.hits, today.misses,
                 if (omdbKey.isBlank()) "NO_KEY" else today.lastError) +
             "\n" + today.missSummary() + today.missLines().joinToString("") { "\n" + DiagnosticsReport.masked(it, source, stats) } + "\n" + DiagnosticsReport.text(source, state, stats, crash, playback)
     }

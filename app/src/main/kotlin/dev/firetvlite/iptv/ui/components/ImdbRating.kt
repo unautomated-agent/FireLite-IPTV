@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import dev.firetvlite.iptv.data.db.FilmRatingEntity
 import dev.firetvlite.iptv.data.db.ProgrammeEntity
 import dev.firetvlite.iptv.data.film.Films
@@ -22,8 +22,8 @@ fun imdbSuffix(programme: ProgrammeEntity?, showVotes: Boolean = false): String 
 
 @Composable
 fun imdbRatingText(rating: FilmRatingEntity?, showVotes: Boolean = false): String {
-    val context = LocalContext.current
-    val formatter = remember(context) { ImdbRatingFormatter { id, args -> context.getString(id, *args) } }
+    val resources = LocalResources.current
+    val formatter = remember(resources) { ImdbRatingFormatter { id, args -> resources.getString(id, *args) } }
     return formatter.format(rating?.imdbRating, rating?.imdbVotes ?: 0, showVotes)
 }
 

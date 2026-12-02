@@ -39,6 +39,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import dev.firetvlite.iptv.R
@@ -80,6 +81,7 @@ internal fun ChannelHistoryList(target: ChannelTimelineTarget, player: PlayerVie
         stringResource(R.string.channel_timeline_today), stringResource(R.string.channel_timeline_yesterday),
         stringResource(R.string.channel_timeline_tomorrow))
     val context = LocalContext.current
+    val resources = LocalResources.current
     val frame by player.frame.collectAsState()
     val playingIndex = if (target.playing) ChannelTimeline.historyFocusIndex(items, frame.watchedMs) else -1
     val requester = remember { FocusRequester() }
@@ -136,7 +138,7 @@ internal fun ChannelHistoryList(target: ChannelTimelineTarget, player: PlayerVie
                     }
                     Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
                         if (event.nativeKeyEvent.repeatCount == 0) HistoryNavigation.select(focused, { time ->
-                            Toast.makeText(context, context.getString(R.string.channel_timeline_future, clockTime(time)), Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, resources.getString(R.string.channel_timeline_future, clockTime(time)), Toast.LENGTH_SHORT).show()
                         }, player::playTimeline)
                         true
                     }

@@ -14,8 +14,8 @@ on:
 permissions:
   contents: read
 
-# Runs for one branch never overlap. On main they queue, so releases are published in commit order and the
-# newest commit is always the last one released; a run that is still waiting is replaced by a newer one.
+# Runs for one branch never overlap. On main they queue, and a run that is still waiting is replaced by a
+# newer one. The release step decides which release is marked latest.
 # On a pull request a new push cancels the run of the previous one.
 concurrency:
   group: build-${{ github.ref }}
@@ -92,8 +92,13 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          # GitHub does not promise that queued runs start in push order, so an older commit may be released
+          # after a newer one. Only the commit the branch points at right now becomes the latest release.
+          head=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_REF_NAME}" --jq .sha)
+          latest=false
+          if [ "$head" = "$GITHUB_SHA" ]; then latest=true; fi
           gh release create "build-${GITHUB_RUN_NUMBER}" dist/firelite.apk \
             --target "$GITHUB_SHA" \
-            --latest \
+            --latest="$latest" \
             --title "FireLite $(cat dist/version.txt) (build ${GITHUB_RUN_NUMBER})" \
             --notes "Sideload with Downloader: https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/firelite.apk"

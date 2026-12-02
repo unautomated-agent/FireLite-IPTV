@@ -30,5 +30,5 @@ fun imdbRatingText(rating: FilmRatingEntity?, showVotes: Boolean = false): Strin
 @Composable
 fun ImdbRating(programme: ProgrammeEntity?, showVotes: Boolean = false) {
     val text = imdbSuffix(programme, showVotes).removePrefix(" · ")
-    if (text.isNotEmpty()) FLText(text, style = FireLiteTheme.typography.label, color = Color(0xFFF5C518), maxLines = 1)
+    if (text.isNotEmpty()) FLText(text, style = FireLiteTheme.typography.label, color = FireLiteTheme.colors.rating, maxLines = 1)
 }

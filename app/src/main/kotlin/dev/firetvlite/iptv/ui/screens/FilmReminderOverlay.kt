@@ -1,5 +1,6 @@
 package dev.firetvlite.iptv.ui.screens
 
+import dev.firetvlite.iptv.ui.components.appear
 import android.database.sqlite.SQLiteException
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
@@ -113,8 +114,8 @@ private fun ReminderCard(card: FilmReminderCard, onDismiss: () -> Unit) {
             }
             true
         }.focusable(), contentAlignment = Alignment.Center) {
-            Column(Modifier.widthIn(max = 720.dp).padding(24.dp)
-                .background(FireLiteTheme.colors.surface, RoundedCornerShape(20.dp)).padding(28.dp),
+            Column(Modifier.widthIn(max = 720.dp).appear(card).padding(24.dp)
+                .background(FireLiteTheme.colors.surface, FireLiteTheme.shapes.large).padding(28.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 FLText(stringResource(if (card is FilmReminderCard.Daily) R.string.reminder_today else R.string.reminder_soon),
                     style = FireLiteTheme.typography.headline)

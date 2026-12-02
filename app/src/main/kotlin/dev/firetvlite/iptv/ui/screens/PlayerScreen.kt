@@ -1,5 +1,7 @@
 package dev.firetvlite.iptv.ui.screens
 
+import dev.firetvlite.iptv.ui.theme.FireLiteMotion
+import dev.firetvlite.iptv.ui.components.appear
 import android.os.SystemClock
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
@@ -275,18 +277,19 @@ private fun PlayerContent(viewModel: PlayerViewModel, onFilms: () -> Unit, onSet
         message?.let { hint ->
             FLText(stringResource(if (hint == PlayerMessage.SeekUnsupported) R.string.player_seek_unsupported else R.string.player_catchup_unsupported),
                 style = FireLiteTheme.typography.title, modifier = Modifier.align(Alignment.TopCenter)
-                    .padding(24.dp).background(Color(0xCC000000)).padding(16.dp))
+                    .padding(24.dp).appear(hint)
+                    .background(FireLiteTheme.colors.scrim, FireLiteTheme.shapes.medium).padding(16.dp))
         }
         AnimatedVisibility(bannerVisible, modifier = Modifier.align(Alignment.BottomCenter),
-            enter = fadeIn(tween(180)) + slideInVertically { it / 4 },
-            exit = fadeOut(tween(180)) + slideOutVertically { it / 4 }) {
+            enter = fadeIn(tween(FireLiteMotion.STANDARD_MS)) + slideInVertically { it / 4 },
+            exit = fadeOut(tween(FireLiteMotion.STANDARD_MS)) + slideOutVertically { it / 4 }) {
             PlayerInfoBanner(channel, frame, guide, controls.banner == BannerState.Expanded, scroll, viewModel.isArchive(),
                 seekPreview?.let { viewModel.seekTarget(frame, it.offsetMs) })
         }
     }
     AnimatedVisibility(quickMenu,
-        enter = fadeIn(tween(200)) + slideInHorizontally(tween(200)) { it / 3 },
-        exit = fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { it / 3 }) {
+        enter = fadeIn(tween(FireLiteMotion.STANDARD_MS)) + slideInHorizontally(tween(FireLiteMotion.STANDARD_MS)) { it / 3 },
+        exit = fadeOut(tween(FireLiteMotion.STANDARD_MS)) + slideOutHorizontally(tween(FireLiteMotion.STANDARD_MS)) { it / 3 }) {
         PlayerQuickMenu(viewModel, active = quickMenu, onClose = { onQuickMenu(false) },
             onFilms = { onQuickMenu(false); onFilms() }, onSettings = { onQuickMenu(false); onSettings() })
     }

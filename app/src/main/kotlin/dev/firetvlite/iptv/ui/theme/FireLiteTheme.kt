@@ -26,6 +26,17 @@ class FireLiteColors(
     val focusRing: Color,
     val textPrimary: Color,
     val textSecondary: Color,
+    /** On air right now: the live icon and the "now" line of the guide. */
+    val live: Color,
+    /** Something is broken or gone, e.g. a dead channel. */
+    val danger: Color,
+    /** A failed refresh, import or update. */
+    val warning: Color,
+    /** IMDb's own yellow, for trusted ratings. */
+    val rating: Color,
+    /** Empty part of a progress bar, and the part that is already recorded. */
+    val track: Color,
+    val trackFilled: Color,
 )
 
 /** Text styles, sized for the 960 dp reference canvas (see [ReferenceDensity]). */
@@ -43,7 +54,18 @@ class FireLiteShapes(
     val small: RoundedCornerShape,
     val medium: RoundedCornerShape,
     val large: RoundedCornerShape,
+    /** Fully rounded ends: pills, chips and bars. */
+    val pill: RoundedCornerShape,
 )
+
+/** Durations shared by every animation, so the whole app moves at one pace. */
+object FireLiteMotion {
+    /** Focus and colour changes. */
+    const val QUICK_MS = 150
+    /** Panels, banners and screens appearing or leaving. */
+    const val STANDARD_MS = 200
+    const val RISE_DP = 8
+}
 
 private val DarkColors = FireLiteColors(
     background = Color(0xFF0B0F14),
@@ -56,6 +78,12 @@ private val DarkColors = FireLiteColors(
     focusRing = Color(0xF2FFFFFF),
     textPrimary = Color(0xFFF2F5F8),
     textSecondary = Color(0xFF9AA7B4),
+    live = Color(0xFFFF4D4D),
+    danger = Color(0xFFFF7A7A),
+    warning = Color(0xFFFFB74D),
+    rating = Color(0xFFF5C518),
+    track = Color(0x33FFFFFF),
+    trackFilled = Color(0x99FFFFFF),
 )
 
 private val DefaultTypography = FireLiteTypography(
@@ -97,6 +125,7 @@ private val DefaultShapes = FireLiteShapes(
     small = RoundedCornerShape(8.dp),
     medium = RoundedCornerShape(12.dp),
     large = RoundedCornerShape(18.dp),
+    pill = RoundedCornerShape(percent = 50),
 )
 
 private val LocalColors = staticCompositionLocalOf { DarkColors }

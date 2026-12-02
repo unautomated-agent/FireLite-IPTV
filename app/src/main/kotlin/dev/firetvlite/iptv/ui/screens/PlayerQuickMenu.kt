@@ -1,5 +1,6 @@
 package dev.firetvlite.iptv.ui.screens
 
+import dev.firetvlite.iptv.ui.theme.FireLiteMotion
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -25,7 +26,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -86,7 +86,7 @@ internal fun PlayerQuickMenu(viewModel: PlayerViewModel, active: Boolean, onClos
     val audioFocus = remember { FocusRequester() }
     val submenuFocus = remember { FocusRequester() }
     val colors = FireLiteTheme.colors
-    val shape = RoundedCornerShape(24.dp)
+    val shape = FireLiteTheme.shapes.large
     DisposableEffect(player) {
         val listener = object : Player.Listener { override fun onTracksChanged(tracks: Tracks) { revision++ } }
         player?.addListener(listener)
@@ -177,12 +177,12 @@ private fun QuickMenuRow(title: String, icon: Int, subtitle: String? = null, onC
     leading: (@Composable (Color) -> Unit)? = null, extra: (@Composable (Color) -> Unit)? = null) {
     var focused by remember { mutableStateOf(false) }
     val colors = FireLiteTheme.colors
-    val background by animateColorAsState(if (focused) colors.surfaceHigh else Color.Transparent, tween(150), label = "menuPill")
+    val background by animateColorAsState(if (focused) colors.surfaceHigh else Color.Transparent, tween(FireLiteMotion.QUICK_MS), label = "menuPill")
     val foreground = colors.textPrimary
-    val ring by animateColorAsState(if (focused) colors.focusRing else Color.Transparent, tween(150), label = "menuRing")
-    val scale by animateFloatAsState(if (focused) 1.03f else 1f, tween(150), label = "menuScale")
+    val ring by animateColorAsState(if (focused) colors.focusRing else Color.Transparent, tween(FireLiteMotion.QUICK_MS), label = "menuRing")
+    val scale by animateFloatAsState(if (focused) 1.03f else 1f, tween(FireLiteMotion.QUICK_MS), label = "menuScale")
     Row(modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale }
-        .clip(RoundedCornerShape(32.dp)).background(background).border(2.dp, ring, RoundedCornerShape(32.dp))
+        .clip(FireLiteTheme.shapes.pill).background(background).border(2.dp, ring, FireLiteTheme.shapes.pill)
         .onFocusChanged { focused = it.isFocused }
         .clickable(enabled = active, role = if (radio) Role.RadioButton else Role.Button, onClick = onClick)
         .padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
@@ -214,7 +214,7 @@ private fun AudioTrackChips(tracks: List<AudioTrackChoice>, foreground: Color) {
 private fun AudioTrackChip(track: AudioTrackChoice, foreground: Color) {
     val background = if (track.selected) FireLiteTheme.colors.accent else foreground.copy(alpha = 0.1f)
     val content = if (track.selected) FireLiteTheme.colors.background else foreground
-    Row(Modifier.clip(RoundedCornerShape(6.dp)).background(background).padding(horizontal = 7.dp, vertical = 3.dp),
+    Row(Modifier.clip(FireLiteTheme.shapes.small).background(background).padding(horizontal = 7.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         FLText(track.languageChip, style = FireLiteTheme.typography.label, color = content, maxLines = 1,
             modifier = Modifier.widthIn(max = 100.dp))

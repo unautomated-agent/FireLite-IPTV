@@ -1,5 +1,6 @@
 package dev.firetvlite.iptv
 
+import dev.firetvlite.iptv.ui.components.appear
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -137,7 +138,8 @@ private fun AppShell(updateViewModel: UpdateViewModel, libraryViewModel: Library
         }
         if (startupReady) visiblePanel(mode, current)?.let { panel ->
             // Content starts beside the small video instead of below it; the end inset keeps it clear of that video.
-            Box(Modifier.fillMaxSize().padding(top = 56.dp, end = if (mode == PlayerMode.Panel) PANEL_VIDEO_INSET_DP.dp else 0.dp)) {
+            Box(Modifier.fillMaxSize().appear(panel)
+                .padding(top = 56.dp, end = if (mode == PlayerMode.Panel) PANEL_VIDEO_INSET_DP.dp else 0.dp)) {
                 when (panel) {
                     StreamPanel.Films -> FilmRankingsScreen(libraryViewModel, playerViewModel, active = true,
                         onSettings = { navigate(StreamPanel.Settings) })
@@ -161,7 +163,7 @@ private fun AppShell(updateViewModel: UpdateViewModel, libraryViewModel: Library
                 }
             }
         }
-        if (mode == PlayerMode.Guide) Column(Modifier.fillMaxSize().background(FireLiteTheme.colors.background)) {
+        if (mode == PlayerMode.Guide) Column(Modifier.fillMaxSize().background(FireLiteTheme.colors.background).appear()) {
             var details by remember { mutableStateOf<GuideDetails?>(null) }
             GuideHeader(details)
             LiveTvScreen(libraryViewModel, playerViewModel, active = true, guideOnly = true,
@@ -180,15 +182,16 @@ private fun AppShell(updateViewModel: UpdateViewModel, libraryViewModel: Library
             if (mode.fullFrame) {
                 if (hintVisible) FLText(stringResource(R.string.update_hint),
                     style = FireLiteTheme.typography.title,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(24.dp)
-                        .background(FireLiteTheme.colors.surfaceHigh).padding(16.dp))
+                    modifier = Modifier.align(Alignment.TopEnd).padding(24.dp).appear()
+                        .background(FireLiteTheme.colors.surfaceHigh, FireLiteTheme.shapes.medium).padding(16.dp))
             } else {
                 Popup(alignment = Alignment.TopEnd,
                     onDismissRequest = { dismissedUpdate = release.tag },
                     properties = PopupProperties(focusable = true, dismissOnBackPress = true)) {
                     val focus = remember { FocusRequester() }
                     LaunchedEffect(Unit) { focus.requestFocusWhenReady() }
-                    Column(Modifier.remoteHomeKey().padding(24.dp).background(FireLiteTheme.colors.surfaceHigh).padding(16.dp),
+                    Column(Modifier.remoteHomeKey().padding(24.dp).appear()
+                        .background(FireLiteTheme.colors.surfaceHigh, FireLiteTheme.shapes.medium).padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         FLText(stringResource(R.string.update_new_build, release.buildNumber), style = FireLiteTheme.typography.title)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

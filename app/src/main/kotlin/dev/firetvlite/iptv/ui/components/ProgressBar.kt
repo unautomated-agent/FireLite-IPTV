@@ -25,10 +25,10 @@ fun ProgressBar(
 ) {
     val accent = FireLiteTheme.colors.accent
     Box(modifier.fillMaxWidth().height(6.dp)) {
-        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(3.dp)).background(Color(0x33FFFFFF))) {
+        Box(Modifier.fillMaxSize().clip(FireLiteTheme.shapes.pill).background(FireLiteTheme.colors.track)) {
             if (liveProgress != null) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth(liveProgress.coerceIn(0f, 1f))
-                    .background(Color(0x99FFFFFF)))
+                    .background(FireLiteTheme.colors.trackFilled))
             }
             Box(
                 modifier = Modifier

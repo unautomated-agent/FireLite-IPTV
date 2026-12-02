@@ -625,7 +625,7 @@ private fun GroupColumn(
             modifier = Modifier.onPreviewKeyEvent { event ->
                 when (event.key) {
                     Key.DirectionRight -> {
-                    if (event.type == KeyEventType.KeyDown) onRight()
+                        if (event.type == KeyEventType.KeyDown) onRight()
                         true
                     }
                     Key.DirectionLeft -> {

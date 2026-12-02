@@ -12,7 +12,7 @@ plugins {
 
 android {
     namespace = "dev.firetvlite.iptv"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "dev.firetvlite.iptv"
@@ -66,8 +66,13 @@ android {
 
     // Lint becomes a CI gate in a later package; until then it must not block the release build.
     lint {
+        // CI runs lintDebug as its own step; an error there fails the build, warnings do not.
         checkReleaseBuilds = false
-        abortOnError = false
+        abortOnError = true
+        // Media3's unstable API is opted into once through the compiler options below, which lint does not see.
+        disable += "UnsafeOptInUsageError"
+        // The spell check reads the Polish strings as misspelt English.
+        disable += "Typos"
     }
 }
 
@@ -106,7 +111,7 @@ dependencies {
     implementation(libs.androidx.media3.exoplayer.dash)
     implementation(libs.androidx.media3.exoplayer.smoothstreaming)
     implementation(libs.androidx.media3.ui)
-    implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.5.0+1")
+    implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.8.0+1")
 
     testImplementation(libs.junit)
     testImplementation("com.squareup.okhttp3:okhttp-tls:4.12.0")

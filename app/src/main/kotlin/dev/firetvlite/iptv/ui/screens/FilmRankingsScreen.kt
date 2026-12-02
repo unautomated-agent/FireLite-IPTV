@@ -35,6 +35,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.unit.dp
@@ -77,6 +78,7 @@ fun FilmRankingsScreen(library: LibraryViewModel, player: PlayerViewModel, activ
     val films = if (catalogue.sourceId == source?.id) catalogue.films else emptyList()
     val now by minuteClock()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val inputMode = LocalInputModeManager.current
     var tab by remember { mutableStateOf(Films.LIVE_TAB) }
@@ -167,8 +169,8 @@ fun FilmRankingsScreen(library: LibraryViewModel, player: PlayerViewModel, activ
                                     player::openArchive, player::openLiveProgramme)
                             }
                         } else Toast.makeText(context, if (p.start > currentTime)
-                            context.getString(R.string.films_starts_at, clockTime(p.start))
-                            else context.getString(R.string.films_archive_expired), Toast.LENGTH_SHORT).show()
+                            resources.getString(R.string.films_starts_at, clockTime(p.start))
+                            else resources.getString(R.string.films_archive_expired), Toast.LENGTH_SHORT).show()
                     }, modifier = Modifier.fillMaxWidth(), focusedScale = 1.01f) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(14.dp)) {

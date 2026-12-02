@@ -23,26 +23,22 @@ class UpdateRepository(
             .callTimeout(5, TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false).build()
     }
 
-    fun fetchLatestBackground(): ReleaseParser.Result {
-        val request = Request.Builder().url("https://api.github.com/repos/$repository/releases/latest")
-            .header("Accept", "application/vnd.github+json").header("User-Agent", "FireLite").build()
-        return backgroundClient.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) throw IOException("GitHub answered HTTP ${response.code}")
-            ReleaseParser.parse(response.body?.string() ?: throw IOException("Empty GitHub response"), versionCodeOffset)
-        }
+    private val manualClient by lazy {
+        OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
     }
 
-    @Throws(IOException::class, org.json.JSONException::class)
-    fun fetchLatest(): ReleaseParser.Result {
-        val connection = open("https://api.github.com/repos/$repository/releases/latest")
-        connection.setRequestProperty("Accept", "application/vnd.github+json")
-        try {
-            val code = connection.responseCode
-            if (code != HttpURLConnection.HTTP_OK) throw IOException("GitHub answered HTTP $code")
-            val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-            return ReleaseParser.parse(body, versionCodeOffset)
-        } finally {
-            connection.disconnect()
+    /** The check at launch: short timeouts and no redirects, so it never holds the start back. */
+    fun fetchLatestBackground(): ReleaseParser.Result = latest(backgroundClient)
+
+    /** The check started from Settings, where waiting longer for an answer is fine. */
+    fun fetchLatest(): ReleaseParser.Result = latest(manualClient)
+
+    private fun latest(client: OkHttpClient): ReleaseParser.Result {
+        val request = Request.Builder().url("https://api.github.com/repos/$repository/releases/latest")
+            .header("Accept", "application/vnd.github+json").header("User-Agent", "FireLite").build()
+        return client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) throw IOException("GitHub answered HTTP ${response.code}")
+            ReleaseParser.parse(response.body?.string() ?: throw IOException("Empty GitHub response"), versionCodeOffset)
         }
     }
 

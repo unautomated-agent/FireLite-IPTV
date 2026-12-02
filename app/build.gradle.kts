@@ -66,8 +66,13 @@ android {
 
     // Lint becomes a CI gate in a later package; until then it must not block the release build.
     lint {
+        // CI runs lintDebug as its own step; an error there fails the build, warnings do not.
         checkReleaseBuilds = false
-        abortOnError = false
+        abortOnError = true
+        // Media3's unstable API is opted into once through the compiler options below, which lint does not see.
+        disable += "UnsafeOptInUsageError"
+        // The spell check reads the Polish strings as misspelt English.
+        disable += "Typos"
     }
 }
 

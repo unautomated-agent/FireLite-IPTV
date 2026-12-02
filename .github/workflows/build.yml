@@ -14,6 +14,13 @@ on:
 permissions:
   contents: read
 
+# Runs for one branch never overlap. On main they queue, and a run that is still waiting is replaced by a
+# newer one. The release step decides which release is marked latest.
+# On a pull request a new push cancels the run of the previous one.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -51,8 +58,8 @@ jobs:
         with:
           gradle-version: "8.14.3"
 
-      - name: Run unit tests and build the release APK
-        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
+      - name: Run unit tests, lint and build the release APK
+        run: gradle --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
 
       - name: Name the APK
         run: cp app/build/outputs/apk/release/app-release.apk firelite.apk
@@ -85,7 +92,13 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          # GitHub does not promise that queued runs start in push order, so an older commit may be released
+          # after a newer one. Only the commit the branch points at right now becomes the latest release.
+          head=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_REF_NAME}" --jq .sha)
+          latest=false
+          if [ "$head" = "$GITHUB_SHA" ]; then latest=true; fi
           gh release create "build-${GITHUB_RUN_NUMBER}" dist/firelite.apk \
             --target "$GITHUB_SHA" \
+            --latest="$latest" \
             --title "FireLite $(cat dist/version.txt) (build ${GITHUB_RUN_NUMBER})" \
             --notes "Sideload with Downloader: https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/firelite.apk"

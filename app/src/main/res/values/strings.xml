@@ -138,7 +138,6 @@
     <string name="quick_menu_back">‹ Wstecz</string>
     <string name="quick_menu_no_audio">Brak dostępnych ścieżek dźwiękowych</string>
     <string name="quick_menu_no_programme">Brak informacji o audycji</string>
-    <string name="quick_menu_audio_selected">Wybrana ścieżka</string>
     <string name="quick_menu_add_favorite">Dodaj do ulubionych</string>
     <string name="quick_menu_remove_favorite">Usuń z ulubionych</string>
     <string name="settings_watch_live">TV na żywo — wybierz kanał</string>
@@ -147,7 +146,6 @@
     <!-- Live TV -->
     <string name="live_groups">Grupy</string>
     <string name="live_channels">Kanały</string>
-    <string name="live_now">Teraz: %1$s</string>
 
     <plurals name="channel_count">
         <item quantity="one">%d kanał</item>
@@ -157,9 +155,7 @@
     </plurals>
 
     <!-- Settings and app updates -->
-    <string name="crash_section">Ostatni błąd aplikacji</string>
     <string name="crash_clear">Usuń raport błędu</string>
-    <string name="crash_scroll_hint">Góra/Dół – przewijaj raport · Prawo – usuń</string>
     <string name="update_section">Aktualizacja aplikacji</string>
     <string name="update_installed">Zainstalowana wersja: %1$s (kompilacja %2$d)</string>
     <string name="update_check">Sprawdź aktualizacje</string>
@@ -189,31 +185,16 @@
     <string name="live_loading">Wczytywanie listy kanałów…</string>
     <string name="live_empty_list">Lista jest pusta. Odśwież ją w ustawieniach.</string>
     <string name="live_empty_group">Brak kanałów w tej grupie.</string>
-    <string name="live_hint">Zatrzymaj fokus – podgląd · OK – pełny ekran · Menu – ulubione</string>
-    <string name="detail_group">Grupa: %1$s</string>
     <string name="channel_row_next_programme">Następnie %1$s %2$s</string>
     <string name="player_archive_mode">Odtwarzanie z archiwum</string>
     <string name="player_live_mode">NA ŻYWO</string>
-    <plurals name="catchup_days">
-        <item quantity="one">%d dzień wstecz</item>
-        <item quantity="few">%d dni wstecz</item>
-        <item quantity="many">%d dni wstecz</item>
-        <item quantity="other">%d dni wstecz</item>
-    </plurals>
 
     <!-- Player -->
-    <string name="player_live">NA ŻYWO</string>
-    <string name="player_watched_live">Oglądasz %1$s · NA ŻYWO</string>
-    <string name="player_watched_behind">Oglądasz %1$s · −%2$d min</string>
     <string name="epg_next">Następnie %1$s · %2$s</string>
     <string name="guide_no_programme">Brak programu</string>
     <string name="guide_archive_available">Archiwum dostępne</string>
     <string name="guide_unavailable">Niedostępne</string>
     <string name="guide_hint">Lewo/Prawo: audycje · Przewijanie: ±1 h · Play/Pause: teraz · Menu: ulubione</string>
-    <string name="player_behind">−%1$s od transmisji</string>
-    <string name="player_position">%1$s / %2$s</string>
-    <string name="player_position_of">%1$d z %2$d</string>
-    <string name="player_connecting">Łączenie…</string>
     <string name="player_error">Ten kanał nie działa (%1$s).\nGóra/Dół – inny kanał, Wstecz – lista.</string>
     <string name="player_http_error">Kanał niedostępny u dostawcy. Wybierz inny kanał. (kod %1$d)</string>
     <string name="player_error_denied">Dostawca odmówił dostępu do kanału. Spróbuj za chwilę lub wybierz inny kanał. (kod %1$d)</string>
@@ -221,7 +202,6 @@
     <string name="player_error_unsupported">Tego kanału nie da się odtworzyć na tym urządzeniu.\nGóra/Dół – inny kanał, Wstecz – lista.</string>
     <string name="player_ended">Transmisja się zakończyła.</string>
     <string name="player_reconnecting">Połączenie zerwane — łączę ponownie…</string>
-    <string name="player_hint">Góra/Dół lub CH±: kanał · Lewo/Prawo: ±10 s · ⏩: +30 s · Play/Pause: pauza\nMenu/⏪: historia · OK: kanały · Przytrzymaj OK: ulubione · Przytrzymaj Lewo: początek audycji</string>
     <string name="channel_timeline_title">Historia audycji · %1$s</string>
     <string name="channel_timeline_live">Na żywo</string>
     <string name="channel_timeline_hour">Przedział godzinowy</string>
@@ -237,13 +217,11 @@
     <string name="channel_timeline_future">Zaczyna się o %1$s</string>
     <string name="channel_timeline_hint">Góra/Dół: audycja · ⏪/⏩: dzień · OK: oglądaj · Wstecz: zamknij</string>
     <string name="player_seek_unsupported">Przewijanie nie jest dostępne dla tego kanału.</string>
-    <string name="player_seek_preview">Przewijanie: %1$s · ×%2$d</string>
     <string name="player_catchup_unsupported">Archiwum nie działa dla tego kanału.</string>
 
     <!-- Settings: channel list -->
     <string name="source_section">Listy kanałów</string>
     <string name="source_none">Nie dodano jeszcze listy.</string>
-    <string name="source_server">Serwer: %1$s</string>
     <string name="source_stats">%1$s · zaktualizowano %2$s</string>
     <string name="source_never_refreshed">jeszcze nie wczytano</string>
     <string name="source_add">Dodaj nową listę</string>

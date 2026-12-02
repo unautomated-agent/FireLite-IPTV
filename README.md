@@ -247,6 +247,10 @@ Android's installer. Settings also has a manual check.
 - Release tags are `build-<N>`; the installed `versionCode` is `100 + N` (see `app/build.gradle.kts`).
 - The version name shown in Settings (3.0, 3.1, ...) is worked out in `.github/workflows/build.yml`,
   one step per push to main. Never hardcode `versionName`.
+- Builds of main run one at a time, and a release is marked latest only when its commit is the head of main
+  at that moment. Pushes that arrive while a build is waiting replace it, so not every commit gets its own
+  release.
+- The build also runs `lintDebug`; a lint error fails it, warnings do not.
 - The repository is baked in at build time from `GITHUB_REPOSITORY`; local builds have updates disabled.
 - The first time, Android asks you to allow FireLite to install unknown apps.
 - The repository must be public so the app can read its releases without a token.

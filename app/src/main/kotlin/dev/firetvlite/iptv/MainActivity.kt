@@ -54,6 +54,8 @@ class MainActivity : ComponentActivity() {
 
     private var learnedKeyDown = KeyEvent.KEYCODE_UNKNOWN
 
+    // Lint flags every override of this public Activity method because ComponentActivity restricts its own.
+    @android.annotation.SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN) playerViewModel.cancelAutoReconnect()
         remoteAlias(event)?.let { return it }

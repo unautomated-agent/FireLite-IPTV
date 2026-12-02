@@ -172,11 +172,19 @@ class PlaybackController internal constructor(
     private var startJob: Job? = null
     private var startupJob: Job? = null
     private var progressJob: Job? = null
-    private var healthJob: Job? = null
-    @Volatile private var healthCall: okhttp3.Call? = null
-    private var healthGeneration = 0L
-    private val mutableHealthCheck = MutableStateFlow(ChannelCheckProgress())
-    val healthCheck: StateFlow<ChannelCheckProgress> = mutableHealthCheck.asStateFlow()
+    private val health = ChannelHealthRunner(scope, healthProbe, healthResult, healthSummary, healthStarted,
+        settle = {
+            awaitConnectionClose()
+            withContext(Dispatchers.IO) { evictionMutex.withLock { evictConnections() } }
+            delay(CLOSE_GRACE_MS)
+        },
+        connection = { session, block ->
+            connectionGate.acquire(session).use {
+                connections.incrementAndGet()
+                try { block() } finally { lastRequestClosedAt = monotonicMs(); connections.decrementAndGet() }
+            }
+        })
+    val healthCheck: StateFlow<ChannelCheckProgress> = health.progress
     @Volatile private var rendered = false
     @Volatile private var reportSwitching = false
     @Volatile private var reportSteadyAfter = Long.MAX_VALUE
@@ -801,7 +809,7 @@ class PlaybackController internal constructor(
         stableSince = null
         reportSwitching = true
         stopHealthCheck()
-        val previousCheck = healthJob
+        val previousCheck = health.job
         clearProgressWatch()
         rendered = false
         stopStallWatch()
@@ -965,68 +973,14 @@ class PlaybackController internal constructor(
     }
 
     fun startHealthCheck(scopeName: String, total: Int, load: suspend (Int) -> StreamRequest?) {
-        val previous = healthJob
+        val previous = health.job
         stop()
         val session = connectionGate.nextSession()
         activeSession = session
-        val generation = ++healthGeneration
-        mutableHealthCheck.value = ChannelCheckProgress(running = true, scope = DeadChannels.safeName(scopeName), total = total)
-        healthStarted()
-        publishHealthSummary("running")
-        healthJob = scope.launch(start = CoroutineStart.LAZY) {
-            try {
-                previous?.join()
-                for (index in 0 until total) {
-                    ensureActive()
-                    val channel = withContext(Dispatchers.IO) { load(index) } ?: throw IOException("Channel unavailable")
-                    mutableHealthCheck.value = mutableHealthCheck.value.copy(current = DeadChannels.safeName(channel.channelName, channel.url))
-                    awaitConnectionClose()
-                    withContext(Dispatchers.IO) { evictionMutex.withLock { evictConnections() } }
-                    delay(CLOSE_GRACE_MS)
-                    val reason = withContext(Dispatchers.IO) {
-                        connectionGate.acquire(session).use {
-                            connections.incrementAndGet()
-                            try { healthProbe(channel, { healthCall = it }, { ensureActive() }) }
-                            finally { lastRequestClosedAt = monotonicMs(); connections.decrementAndGet() }
-                        }
-                    }
-                    ensureActive()
-                    healthResult(channel, reason)
-                    val current = mutableHealthCheck.value
-                    mutableHealthCheck.value = current.copy(checked = current.checked + 1,
-                        dead = current.dead + if (reason == null) 0 else 1,
-                        healthy = current.healthy + if (reason == null) 1 else 0)
-                    publishHealthSummary("running")
-                    if (index + 1 < total) delay(2_000)
-                }
-                mutableHealthCheck.value = mutableHealthCheck.value.copy(complete = true)
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                mutableHealthCheck.value = mutableHealthCheck.value.copy(error = true)
-            } finally {
-                if (generation == healthGeneration) {
-                    mutableHealthCheck.value = mutableHealthCheck.value.copy(running = false, current = "")
-                    publishHealthSummary(if (mutableHealthCheck.value.complete) "complete" else "stopped")
-                }
-            }
-        }
-        healthJob?.start()
+        health.start(scopeName, total, session, previous, load)
     }
 
-    fun stopHealthCheck() {
-        healthJob?.cancel()
-        val call = healthCall
-        if (call != null) scope.launch(Dispatchers.IO) { call.cancel() }
-        mutableHealthCheck.value = mutableHealthCheck.value.copy(running = false)
-    }
-
-    private fun publishHealthSummary(outcome: String) {
-        val current = mutableHealthCheck.value
-        val time = java.time.format.DateTimeFormatter.ofPattern("MM-dd HH:mm")
-            .withZone(java.time.ZoneId.of("Europe/Warsaw")).format(java.time.Instant.now())
-        healthSummary("$time · ${utf8Limit(current.scope, 18)} · ${current.checked}/${current.total} · martwe ${current.dead} · $outcome")
-    }
+    fun stopHealthCheck() = health.stop()
 
     /** Called when the app goes to the background: closes the stream but remembers it. */
     fun suspendStream() {
@@ -1165,7 +1119,7 @@ class PlaybackController internal constructor(
         startupError = error
         saveDiagnostic(true, diagnostic(error, details = startupDetails()))
         if (reconnectAttempt != null || wasReady && !request.archive) {
-            if (reconnectAttempt == null && !reconnectUsed && !request.archive && !mutableHealthCheck.value.running) {
+            if (reconnectAttempt == null && !reconnectUsed && !request.archive && !health.progress.value.running) {
                 reconnectUsed = true
                 reconnectAttempt = ReconnectAttempt(request, error)
                 gate.onStopped()

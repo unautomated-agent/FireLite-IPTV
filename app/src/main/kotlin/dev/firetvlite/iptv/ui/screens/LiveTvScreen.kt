@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -484,65 +485,24 @@ private fun ChannelBrowser(
             .padding(start = 16.dp, end = 24.dp, top = 20.dp, bottom = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        if (showGroups) Column(modifier = Modifier.width(if (overlay) 188.dp else 140.dp).fillMaxHeight()) {
-            FLText(
-                text = stringResource(R.string.live_groups),
-                style = FireLiteTheme.typography.headline,
-                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
-            )
-            LazyColumn(
-                state = groupListState,
-                modifier = Modifier.onPreviewKeyEvent { event ->
-                    when (event.key) {
-                        Key.DirectionRight -> {
-                            if (event.type == KeyEventType.KeyDown) {
-                                if (overlay) onShowGroups(false)
-                                focusChannels()
-                            }
-                            true
-                        }
-                        Key.DirectionLeft -> {
-                            if (!overlay) return@onPreviewKeyEvent false
-                            if (event.type == KeyEventType.KeyDown) player.closeOverlay()
-                            true
-                        }
-                        else -> false
-                    }
-                },
-                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(items = groups, key = { it.key.id }) { group ->
-                    GroupRow(
-                        group = group,
-                        selected = group.key == selected,
-                        onFocused = {
-                            if (pendingCategoryFocus == null && ChannelTabPolicy.canSelectGroup(restore?.token, handledRestore)) library.selectGroup(group.key)
-                        },
-                        onClick = { focusChannels() },
-                        modifier = Modifier.focusRequester(groupRequesters.getValue(group.key)),
-                        translucent = overlay,
-                    )
-                }
-            }
-        }
+        if (showGroups) GroupColumn(
+            groups = groups, selected = selected, overlay = overlay, listState = groupListState,
+            requesters = groupRequesters,
+            onRight = {
+                if (overlay) onShowGroups(false)
+                focusChannels()
+            },
+            onLeft = { player.closeOverlay() },
+            onGroupFocused = { group ->
+                if (pendingCategoryFocus == null && ChannelTabPolicy.canSelectGroup(restore?.token, handledRestore)) library.selectGroup(group.key)
+            },
+            onGroupClick = { focusChannels() },
+        )
 
         Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
             if (!overlay) GuideHeader(windowStart) else FocusSurface(
                 onClick = { onShowGroups(!showGroups) }, modifier = Modifier.fillMaxWidth(), focusedScale = 1.02f) {
-                Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    val strip = categoryStrip(groups.map { it.key }, selected)
-                    strip.forEachIndexed { index, group ->
-                        val current = strip.size == 1 || index == 1
-                        // A neighbour only hints at what Left/Right selects, so a long built-in name is shortened.
-                        val label = if (!current && group == GroupKey.Recent) stringResource(R.string.group_recent_short)
-                            else groupLabel(group)
-                        FLText(label, style = if (current) FireLiteTheme.typography.title else FireLiteTheme.typography.label,
-                            color = if (current) FireLiteTheme.colors.accent else FireLiteTheme.colors.textSecondary,
-                            modifier = Modifier.weight(if (current) 1.3f else 1f), maxLines = 1)
-                    }
-                }
+                CategoryStrip(groups.map { it.key }, selected)
             }
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 if (pagingItems.itemCount == 0 && pagingItems.loadState.refresh is LoadState.NotLoading) {
@@ -631,19 +591,92 @@ private fun ChannelBrowser(
                 }
             }
             if (overlay) {
-                detailGuide.next?.takeIf { pendingCategoryFocus == null }?.let {
-                    Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        FLText(stringResource(R.string.channel_next_programme, clockTime(it.start), it.title),
-                            style = FireLiteTheme.typography.label, maxLines = 1, modifier = Modifier.weight(1f))
-                        ImdbRating(it)
-                    }
-                }
+                detailGuide.next?.takeIf { pendingCategoryFocus == null }?.let { NextProgrammeLine(it) }
             }
         }
 
         if (!overlay && !guideOnly) DetailPanel(row = focusedChannel, guide = detailGuide,
             focusedProgramme = focusedProgramme, programmeFocus = programmeFocus, now = now,
             onPreviewBounds = onPreviewBounds, modifier = Modifier.width(188.dp))
+    }
+}
+
+/** The list of channel groups on the left. Left closes the overlay; in the full guide it is left to the focus system. */
+@Composable
+private fun GroupColumn(
+    groups: List<GroupItem>,
+    selected: GroupKey,
+    overlay: Boolean,
+    listState: LazyListState,
+    requesters: Map<GroupKey, FocusRequester>,
+    onRight: () -> Unit,
+    onLeft: () -> Unit,
+    onGroupFocused: (GroupItem) -> Unit,
+    onGroupClick: (GroupItem) -> Unit,
+) {
+    Column(modifier = Modifier.width(if (overlay) 188.dp else 140.dp).fillMaxHeight()) {
+        FLText(
+            text = stringResource(R.string.live_groups),
+            style = FireLiteTheme.typography.headline,
+            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+        )
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.onPreviewKeyEvent { event ->
+                when (event.key) {
+                    Key.DirectionRight -> {
+                        if (event.type == KeyEventType.KeyDown) onRight()
+                        true
+                    }
+                    Key.DirectionLeft -> {
+                        if (!overlay) return@onPreviewKeyEvent false
+                        if (event.type == KeyEventType.KeyDown) onLeft()
+                        true
+                    }
+                    else -> false
+                }
+            },
+            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(items = groups, key = { it.key.id }) { group ->
+                GroupRow(
+                    group = group,
+                    selected = group.key == selected,
+                    onFocused = { onGroupFocused(group) },
+                    onClick = { onGroupClick(group) },
+                    modifier = Modifier.focusRequester(requesters.getValue(group.key)),
+                    translucent = overlay,
+                )
+            }
+        }
+    }
+}
+
+/** The selected category between its neighbours, as shown above the channel list of the overlay. */
+@Composable
+private fun CategoryStrip(groups: List<GroupKey>, selected: GroupKey) {
+    Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        val strip = categoryStrip(groups, selected)
+        strip.forEachIndexed { index, group ->
+            val current = strip.size == 1 || index == 1
+            // A neighbour only hints at what Left/Right selects, so a long built-in name is shortened.
+            val label = if (!current && group == GroupKey.Recent) stringResource(R.string.group_recent_short)
+                else groupLabel(group)
+            FLText(label, style = if (current) FireLiteTheme.typography.title else FireLiteTheme.typography.label,
+                color = if (current) FireLiteTheme.colors.accent else FireLiteTheme.colors.textSecondary,
+                modifier = Modifier.weight(if (current) 1.3f else 1f), maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun NextProgrammeLine(programme: ProgrammeEntity) {
+    Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        FLText(stringResource(R.string.channel_next_programme, clockTime(programme.start), programme.title),
+            style = FireLiteTheme.typography.label, maxLines = 1, modifier = Modifier.weight(1f))
+        ImdbRating(programme)
     }
 }
 

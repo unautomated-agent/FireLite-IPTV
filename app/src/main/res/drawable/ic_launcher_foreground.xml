@@ -4,16 +4,14 @@
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
     <path android:fillType="evenOdd"
-        android:pathData="M33,34H75C79.42,34 83,37.58 83,42V62C83,66.42 79.42,70 75,70H33C28.58,70 25,66.42 25,62V42C25,37.58 28.58,34 33,34ZM33,39C31.34,39 30,40.34 30,42V62C30,63.66 31.34,65 33,65H75C76.66,65 78,63.66 78,62V42C78,40.34 76.66,39 75,39ZM51,70H57V76H63C64.1,76 65,76.9 65,78C65,79.1 64.1,80 63,80H45C43.9,80 43,79.1 43,78C43,76.9 43.9,76 45,76H51Z">
+        android:pathData="M38.04 33.86H69.96A9.12 9.12 0 0 1 79.08 42.98V57.41A9.12 9.12 0 0 1 69.96 66.53H38.04A9.12 9.12 0 0 1 28.92 57.41V42.98A9.12 9.12 0 0 1 38.04 33.86Z M48.07 45.76 Q48.07 43.48 50.08 44.57 L58.47 49.11 Q60.48 50.20 58.47 51.29 L50.08 55.83 Q48.07 56.92 48.07 54.64 Z M46.59 70.72H61.41A1.71 1.71 0 0 1 63.12 72.42V72.43A1.71 1.71 0 0 1 61.41 74.14H46.59A1.71 1.71 0 0 1 44.88 72.43V72.42A1.71 1.71 0 0 1 46.59 70.72Z">
         <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="25" android:startY="34"
-                android:endX="83" android:endY="80">
-                <item android:offset="0" android:color="#A5F3FC" />
-                <item android:offset="0.5" android:color="#4FC3F7" />
-                <item android:offset="1" android:color="#8291FF" />
+            <gradient android:type="linear" android:startX="31.2" android:startY="30.06"
+                android:endX="76.8" android:endY="75.66">
+                <item android:offset="0" android:color="#7DE3FF" />
+                <item android:offset="0.55" android:color="#4FA8FF" />
+                <item android:offset="1" android:color="#8B7BFF" />
             </gradient>
         </aapt:attr>
     </path>
-    <path android:fillColor="#F2F8FF"
-        android:pathData="M44,49C45.1,49 46,49.9 46,51V57C46,58.1 45.1,59 44,59C42.9,59 42,58.1 42,57V51C42,49.9 42.9,49 44,49ZM54,45C55.1,45 56,45.9 56,47V57C56,58.1 55.1,59 54,59C52.9,59 52,58.1 52,57V47C52,45.9 52.9,45 54,45ZM64,41C65.1,41 66,41.9 66,43V57C66,58.1 65.1,59 64,59C62.9,59 62,58.1 62,57V43C62,41.9 62.9,41 64,41Z" />
 </vector>

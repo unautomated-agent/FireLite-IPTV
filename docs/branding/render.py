@@ -48,14 +48,13 @@ def paths(vector, parent, defs):
             raise ValueError(f"Unsupported vector node: {node.tag}")
 
 
-def artwork(names, icon=False):
+def artwork(names, view=(0, 0, 320, 180), rounded=False):
     svg = ET.Element("{" + SVG + "}svg", {
-        "viewBox": "18 18 72 72" if icon else "0 0 320 180",
-        "width": "72" if icon else "320", "height": "72" if icon else "180",
+        "viewBox": " ".join(map(str, view)), "width": str(view[2]), "height": str(view[3]),
     })
     defs = element(svg, "defs")
     group = element(svg, "g")
-    if icon:
+    if rounded:
         clip = element(defs, "clipPath", id="mask")
         element(clip, "rect", x="18", y="18", width="72", height="72", rx="16")
         group.set("clip-path", "url(#mask)")
@@ -76,7 +75,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--previews", type=Path)
     args = parser.parse_args()
-    icon = artwork(["ic_launcher_background", "ic_launcher_foreground"], icon=True)
+    icon = artwork(["ic_launcher_background", "ic_launcher_foreground"], (18, 18, 72, 72), rounded=True)
+    # The mark alone on a transparent square, 73 % of the width: the Fire TV tile is its background.
+    tile = artwork(["ic_launcher_foreground"], (19.8, 19.8, 68.4, 68.4))
     banner = artwork(["banner"])
     for density, size in [("ldpi", 36), ("mdpi", 48), ("hdpi", 72),
                           ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)]:
@@ -84,9 +85,10 @@ def main():
     for density, width, height in [("xhdpi", 320, 180), ("xxhdpi", 480, 270), ("xxxhdpi", 640, 360)]:
         render(banner, RES / f"drawable-{density}/banner.png", width, height)
     render(banner, RES / "drawable/banner.png", 160, 90)
-    render(banner, RES / "drawable-nodpi/fire_tv_launcher.png", 1280, 720)
+    render(tile, RES / "drawable-nodpi/fire_tv_launcher.png", 512, 512)
     if args.previews:
         render(icon, args.previews / "icon-512.png", 512, 512)
+        render(tile, args.previews / "tile-512.png", 512, 512)
         render(banner, args.previews / "banner-1280x720.png", 1280, 720)
 
 
